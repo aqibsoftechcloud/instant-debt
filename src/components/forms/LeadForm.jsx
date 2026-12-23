@@ -1,11 +1,15 @@
-import { useId, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { AlertCircle, BadgeCheck, Briefcase, Check, ChevronDown, Globe, Loader2, Mail, Phone, ShieldCheck, User } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { AlertCircle, BadgeCheck, Briefcase, ChevronDown, Globe, Loader2, Mail, Phone, ShieldCheck, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { serviceOptions } from '@/content/forms'
-import { submitLead, LeadNotConfiguredError } from '@/lib/submitLead'
+import { getAttribution } from '@/lib/attribution'
 import { site } from '@/config/site'
 import Button from '@/components/ui/Button'
+
+// LeadSyncPro constants sent with every submission (service_id is added per selected service).
+const CRM_FIELDS = { status: '1', location_id: '3', business_id: '4', source_id: '7', customer_type: 'new_customer' }
+const SUBMIT_TIMEOUT_MS = 20000
 
 const EMPTY = { name: '', email: '', phone: '', nationality: '', service: '' }
 
@@ -27,7 +31,7 @@ const labels = { name: 'Full name', email: 'Email address', phone: 'Phone number
 // White fields on the navy card. The label lives inside the field and floats up on focus / when filled,
 // so every field keeps a permanent visible label without adding height.
 const controlCls =
-  'peer block h-[3.25rem] w-full rounded-sm border bg-white pl-11 pr-3 pt-[1.1rem] text-[0.9375rem] text-navy-950 placeholder:text-transparent focus:placeholder:text-slate-600/60 transition-colors duration-200 hover:border-navy-300 focus:outline-offset-2'
+  'peer block h-[3.25rem] w-full rounded-control border bg-white pl-11 pr-3 pt-[1.1rem] text-[0.9375rem] text-navy-950 placeholder:text-transparent focus:placeholder:text-slate-600/60 transition-colors duration-200 hover:border-navy-300 focus:outline-offset-2'
 const iconCls =
   'pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 transition-colors duration-200 peer-focus:text-navy-600'
 const labelBase =
@@ -62,19 +66,24 @@ function Field({ id, label, error, filled, Icon, className, children }) {
 
 /**
  * Reusable compact enquiry form (name, email, phone, nationality, service).
- * Always renders as a navy card with white fields, so it looks the same on the dark hero and on light pages.
- *  - source: label sent with the lead ('home-hero' | 'contact-page' | ...)
+ * `glass` = translucent frosted-glass card for use over a coloured/photo background (homepage hero).
+ * Otherwise always renders as a navy card with white fields, so it looks the same on the dark hero and on light pages.
+ * Submits with a standard HTML form POST to LeadSyncPro (site.leadEndpoint). The response loads into a hidden iframe, then the
+ * visitor is taken to /thank-you. The browser cannot read that cross-origin response: success means the POST was delivered.
  *  - heading: centred title (optional); headingLevel: 'h2' (default) | 'h3' to keep a correct outline
  */
-export default function LeadForm({ source = 'website', heading, headingLevel: H = 'h2', id: idProp, className }) {
+export default function LeadForm({ glass = false, defaultService, heading, headingLevel: H = 'h2', id: idProp, className }) {
   const uid = useId()
   const id = idProp || `lead-${uid}`
-  const { pathname } = useLocation()
-  const [values, setValues] = useState(EMPTY)
+  const frameName = `${id}-sink`
+  const form = useRef(null)
+  const awaiting = useRef(false)
+  const timer = useRef(0)
+  const submittedName = useRef('')
+  const [values, setValues] = useState(() => (defaultService && serviceOptions.some((o) => o.value === defaultService) ? { ...EMPTY, service: defaultService } : EMPTY))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
-  const [failure, setFailure] = useState('')
-  const [submittedName, setSubmittedName] = useState('')
+  const navigate = useNavigate()
 
   const set = (k) => (e) => {
     const v = e.target.value
@@ -83,45 +92,38 @@ export default function LeadForm({ source = 'website', heading, headingLevel: H 
   }
   const onBlur = (k) => () => setErrors((p) => ({ ...p, [k]: values[k] === '' && !p[k] ? '' : validators[k](values[k]) }))
 
-  const onSubmit = async (e) => {
-    e.preventDefault()
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const finish = (next) => {
+    if (!awaiting.current) return
+    awaiting.current = false
+    clearTimeout(timer.current)
+    if (next === 'success') navigate('/thank-you', { state: { name: submittedName.current } })
+    else setStatus(next)
+  }
+
+  const onSubmit = (e) => {
     const found = Object.fromEntries(Object.keys(validators).map((k) => [k, validators[k](values[k])]))
     setErrors(found)
     const firstBad = Object.keys(found).find((k) => found[k])
     if (firstBad) {
+      e.preventDefault()
       setStatus('idle')
       document.getElementById(`${id}-${firstBad}`)?.focus() // announces the label + its inline error
       return
     }
     if (new FormData(e.currentTarget).get('company')) { // honeypot tripped: pretend success, send nothing
-      setSubmittedName(values.name.trim())
-      setStatus('success')
+      e.preventDefault()
+      navigate('/thank-you', { state: { name: values.name.trim() } })
       return
     }
+    // Valid: fill the tracking fields, then let the browser perform the normal form POST (no preventDefault).
+    const attr = getAttribution()
+    Object.entries(attr).forEach(([k, v]) => { e.currentTarget.elements[k].value = v })
+    submittedName.current = values.name.trim()
     setStatus('submitting')
-    setFailure('')
-    try {
-      await submitLead({
-        name: values.name.trim(),
-        email: values.email.trim(),
-        phone: values.phone.trim(),
-        nationality: values.nationality.trim(),
-        service: values.service,
-        serviceLabel: serviceOptions.find((o) => o.value === values.service)?.label,
-        source,
-        page: pathname,
-        submittedAt: new Date().toISOString(),
-      })
-      setSubmittedName(values.name.trim())
-      setStatus('success')
-    } catch (err) {
-      setStatus('error')
-      setFailure(
-        err instanceof LeadNotConfiguredError
-          ? 'Online enquiries are not available at the moment, so your request has not been sent.'
-          : 'Something went wrong and your request has not been sent. Please try again.',
-      )
-    }
+    awaiting.current = true
+    timer.current = setTimeout(() => finish('error'), SUBMIT_TIMEOUT_MS)
   }
 
   const { phone, whatsapp, email } = site.contact
@@ -140,19 +142,16 @@ export default function LeadForm({ source = 'website', heading, headingLevel: H 
   })
 
   return (
-    <div id={id} data-surface="dark" className={cn('relative border border-navy-700 bg-navy-800 p-5 text-foreground sm:p-6', className)}>
-      {status === 'success' ? (
-        <div role="status" tabIndex={-1} className="py-8 text-center">
-          <span className="mx-auto flex size-14 items-center justify-center bg-white text-navy-600">
-            <Check aria-hidden="true" size={28} strokeWidth={1.75} />
-          </span>
-          <p className="mt-5 font-display text-2xl font-medium leading-tight text-white">Thank you, {submittedName}.</p>
-          <p className="mx-auto mt-2 max-w-xs text-muted-foreground">
-            We have received your request{chosen ? <> about <strong className="font-semibold text-white">{chosen.label}</strong></> : null} and will be in touch about your consultation.
-          </p>
-        </div>
-      ) : (
-        <form noValidate onSubmit={onSubmit} aria-labelledby={heading ? `${id}-title` : undefined} aria-label={heading ? undefined : 'Consultation request'} className="@container">
+    <div id={id} data-surface="dark" className={cn(
+        'relative rounded-panel border p-5 text-foreground sm:p-6',
+        glass
+          ? 'border-white/30 bg-white/10 shadow-overlay backdrop-blur-xl [&_input]:bg-white/90 [&_select]:bg-white/90 [&_ul]:text-white/85'
+          : 'border-white/15 bg-navy-800 shadow-overlay',
+        className,
+      )}>
+      {/* Hidden target for the form POST, then the visitor is taken to /thank-you. */}
+      <iframe name={frameName} title="Form submission" hidden onLoad={() => finish('success')} />
+      <form ref={form} method="POST" action={site.leadEndpoint} target={frameName} acceptCharset="UTF-8" noValidate onSubmit={onSubmit} aria-labelledby={heading ? `${id}-title` : undefined} aria-label={heading ? undefined : 'Consultation request'} className="@container">
           {heading && (
             <H id={`${id}-title`} className="mb-4 text-center font-display text-[1.5rem] font-medium leading-tight !text-white sm:text-[1.625rem]">
               {heading}
@@ -181,6 +180,11 @@ export default function LeadForm({ source = 'website', heading, headingLevel: H 
             </Field>
           </div>
 
+          {/* LeadSyncPro fields. Tracking values are filled from the URL / referrer just before submit. */}
+          {Object.entries(CRM_FIELDS).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+          <input type="hidden" name="service_id" value={chosen?.crmId ?? ''} />
+          {['utm_source', 'utm_campaign', 'utm_medium', 'utm_term', 'site_link'].map((k) => <input key={k} type="hidden" name={k} />)}
+
           {/* Honeypot: real visitors never see or fill this. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
             <label>Company<input name="company" type="text" tabIndex={-1} autoComplete="off" /></label>
@@ -194,7 +198,7 @@ export default function LeadForm({ source = 'website', heading, headingLevel: H 
             <p role="alert" className="mt-3 flex items-start gap-2 border-l-2 border-red-300 bg-white/5 p-3 text-sm">
               <AlertCircle aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-accent-text" />
               <span>
-                {failure}
+                Something went wrong and your request may not have been sent. Please try again.
                 {hasAlt && ' You can also reach us directly using the contact details on this site.'}
               </span>
             </p>
@@ -205,8 +209,7 @@ export default function LeadForm({ source = 'website', heading, headingLevel: H 
             <li className="flex items-center gap-1.5"><ShieldCheck aria-hidden="true" size={15} /> Confidential process</li>
             <li className="flex items-center gap-1.5"><BadgeCheck aria-hidden="true" size={15} /> No upfront service fees</li>
           </ul>
-        </form>
-      )}
+      </form>
     </div>
   )
 }

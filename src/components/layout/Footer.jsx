@@ -50,7 +50,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-border">
-        <div className="container-page space-y-3 py-8 text-sm text-muted-foreground">
+        <div className="container-page space-y-3 py-8 text-sm text-muted-foreground max-sm:pr-[5rem]">
           {/* Draft disclaimer - wording to be approved by IDMS / legal counsel. */}
           <p className="max-w-4xl">
             The information on this website is general in nature and is not legal or financial advice. Outcomes depend on individual

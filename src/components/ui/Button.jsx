@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const base =
-  'group inline-flex items-center justify-center gap-2 rounded-sm font-semibold leading-none transition-colors duration-300 disabled:pointer-events-none disabled:opacity-40 select-none'
+  'group inline-flex items-center justify-center gap-2 rounded-button font-semibold leading-none transition-colors duration-300 disabled:pointer-events-none disabled:opacity-40 select-none'
 
 const variants = {
   // The ONE main CTA per view. White on red-600 = 5.11:1.

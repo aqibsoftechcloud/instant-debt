@@ -4,15 +4,16 @@ import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { mainLinks } from '@/config/navigation'
 import { useSmoothScroll } from '@/context/smoothScroll'
+import { navEnd } from '@/lib/nav'
 import Logo from './Logo'
-import ServicesMenu from './ServicesMenu'
 import MobileMenu from './MobileMenu'
 
 const linkCls = 'relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] font-medium text-foreground transition-colors hover:text-accent-text'
 
-export default function Header() {
-  const { pathname } = useLocation()
+/** minimal: logo only (used on the thank-you page). */
+export default function Header({ minimal = false }) {
   const { lenis } = useSmoothScroll()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const toggle = useRef(null)
   const close = useCallback(() => setOpen(false), [])
@@ -37,6 +38,18 @@ export default function Header() {
     return () => mq.removeEventListener('change', h)
   }, [])
 
+  if (minimal) {
+    return (
+      <header className="h-20 bg-white md:h-[127px]">
+        <div className="container-page flex h-full items-center">
+          <Link to="/" aria-label="IDMS - home">
+            <Logo className="h-12 md:h-[75px] lg:h-[75px]" />
+          </Link>
+        </div>
+      </header>
+    )
+  }
+
   return (
     <header className="sticky top-0 z-30 h-16 border-b border-border bg-paper lg:h-[4.5rem]">
       <div className="container-page flex h-full items-center justify-between gap-6">
@@ -44,26 +57,17 @@ export default function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-10 lg:flex">
-          {mainLinks.map((l) =>
-            l.children ? (
-              <ServicesMenu key={l.label} item={l} active={l.match.some((m) => pathname.startsWith(m))} />
-            ) : (
-              <NavLink
-                key={l.label}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) => cn(linkCls, isActive && 'text-heading')}
-              >
-                {({ isActive }) => (
-                  <>
-                    {l.label}
-                    {isActive && <span aria-hidden="true" className="absolute inset-x-1 bottom-1.5 h-0.5 bg-red-600" />}
-                  </>
-                )}
-              </NavLink>
-            ),
-          )}
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex xl:gap-10">
+          {mainLinks.map((l) => (
+            <NavLink key={l.label} to={l.to} end={navEnd(l, pathname)} className={({ isActive }) => cn(linkCls, isActive && 'text-heading')}>
+              {({ isActive }) => (
+                <>
+                  {l.label}
+                  {isActive && <span aria-hidden="true" className="absolute inset-x-1 bottom-1.5 h-0.5 bg-red-600" />}
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
 
         <button

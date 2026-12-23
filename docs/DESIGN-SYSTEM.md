@@ -120,8 +120,8 @@ headings, links and secondary buttons; the **darker derived navies are for large
 
 | Role | Family | Why |
 |---|---|---|
-| Display + headings | **Fraunces** (variable, serif; optical-size + soft axes) | Skill's "Classic Elegant / Editorial" direction; strong high-contrast shapes at huge sizes; italic for single-word emphasis |
-| Body + UI | **Inter** (variable) | Skill's validated neutral pairing; excellent legibility, tabular figures, wide language coverage |
+| Display + headings | **Segoe UI stack** (client decision; replaced Fraunces) | Skill's "Classic Elegant / Editorial" direction; strong high-contrast shapes at huge sizes; italic for single-word emphasis |
+| Body + UI | **Segoe UI stack** (client decision; replaced Inter) | Skill's validated neutral pairing; excellent legibility, tabular figures, wide language coverage |
 | Optional label caps | Inter, 12-13px, uppercase, +0.08em | eyebrows, nav, form labels |
 
 **Logo-informed type direction.** The logo pairs a classic serif wordmark (`IDMS`, high-ish contrast, sturdy, traditional) with a letter-spaced serif-caps tagline.
@@ -312,3 +312,6 @@ Principles
 3. Is a user-toggle dark mode wanted? (recommended: no, v1).
 4. Real photography available? Otherwise art direction needs a sourcing plan (licensed editorial photography or commissioned shoot).
 5. Reversed (white) logo version for dark sections, and the logo as SVG if available (the supplied PNG is 248x93, too small for hero use).
+
+
+> **Font update (client decision):** the whole site now uses `font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif` (tokens `--font-display` and `--font-sans` in `src/index.css`). Fraunces and Inter are no longer used or shipped; the typography notes above describe the earlier choice. `font-medium` maps to weight 600 because Segoe UI has no 500 face.

@@ -21,10 +21,12 @@ export default function ServicesSection() {
             return (
               <li
                 key={s.id}
-                className="group relative flex flex-col border border-border bg-white p-5 transition-colors duration-300 ease-out hover:border-navy-600 hover:bg-navy-600 focus-within:border-navy-600 focus-within:bg-navy-600 lg:p-6"
+                className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-white transition-colors duration-300 ease-out hover:border-navy-600 hover:bg-navy-600 focus-within:border-navy-600 focus-within:bg-navy-600"
               >
+                {s.image && <img src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" decoding="async" className="aspect-[5/2] w-full object-cover" />}
+                <div className="flex flex-1 flex-col p-5 lg:p-6">
                 <div className="flex items-start justify-between">
-                  <span className="inline-flex size-11 items-center justify-center bg-navy-600 text-white transition-colors duration-300 group-hover:bg-red-600 group-focus-within:bg-red-600">
+                  <span className="inline-flex size-11 items-center justify-center rounded-button bg-navy-600 text-white transition-colors duration-300 group-hover:bg-red-600 group-focus-within:bg-red-600">
                     <Icon aria-hidden="true" size={20} strokeWidth={1.6} />
                   </span>
                   <span aria-hidden="true" className="font-display text-base text-muted-foreground transition-colors duration-300 group-hover:text-navy-200 group-focus-within:text-navy-200">0{i + 1}</span>
@@ -39,6 +41,7 @@ export default function ServicesSection() {
                   {s.cta.label}
                   <ArrowRight aria-hidden="true" size={17} />
                 </Link>
+                </div>
               </li>
             )
           })}

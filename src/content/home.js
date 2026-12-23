@@ -10,24 +10,27 @@ export const services = {
   items: [
     {
       id: 'debt-counselling',
+      image: { src: '/service-images/card-debt-counselling.webp', alt: 'Two professionals talking across a table during a one-on-one consultation', width: 800, height: 400 },
       icon: 'MessagesSquare',
       title: 'Debt Counselling',
       subtitle: 'Professional guidance for your financial journey.',
       description:
         'Our expert consultants analyze your financial situation and provide tailored strategies to regain control over your debt. We offer one-on-one meetings to understand your needs and create a personalized action plan.',
-      cta: { label: 'Speak to a consultant', to: '/contact' },
+      cta: { label: 'Speak to a consultant', to: '/debt-counselling' },
     },
     {
       id: 'loan-settlement',
+      image: { src: '/service-images/card-loan-settlement.webp', alt: 'A pen signing a loan document on a desk', width: 800, height: 400 },
       icon: 'Landmark',
       title: 'Loan Settlement',
       subtitle: 'Access to various loan products.',
       description:
         'We assist in securing personal loans including salary transfer loans, PDC loans, and business loans through our network of financial partners. Get access to competitive rates and flexible terms.',
-      cta: { label: 'Enquire about loans', to: '/contact' },
+      cta: { label: 'Enquire about loans', to: '/loan-settlement' },
     },
     {
       id: 'credit-card-settlement',
+      image: { src: '/service-images/card-credit-card-settlement.webp', alt: 'A blue and red bank card resting on a laptop keyboard', width: 800, height: 400 },
       icon: 'CreditCard',
       title: 'Credit Card Settlement',
       subtitle: 'Restructure your debt for better terms.',

@@ -11,7 +11,7 @@ export default function CtaSection({ heading, description }) {
       <div className="container-page grid items-end gap-8 lg:grid-cols-12">
         <Reveal className="lg:col-span-8">
           <p className="eyebrow mb-3">Free consultation</p>
-          <h2 id="cta-title" className="max-w-3xl text-h1 font-display font-medium">{heading}</h2>
+          <h2 id="cta-title" className="max-w-3xl text-h2 font-display font-medium">{heading}</h2>
           <p className="mt-4 max-w-2xl text-lead text-muted-foreground">{description}</p>
         </Reveal>
         <Reveal delay={0.1} className="flex flex-col gap-4 sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch">

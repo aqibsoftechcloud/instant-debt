@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { MotionConfig, motion } from 'motion/react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import FloatingActions from '@/components/ui/FloatingActions'
 import SmoothScrollProvider from '@/components/motion/SmoothScrollProvider'
 import { useSmoothScroll } from '@/context/smoothScroll'
 
@@ -26,6 +27,7 @@ function RouteEffects({ mainRef }) {
 function Shell() {
   const location = useLocation()
   const mainRef = useRef(null)
+  const minimal = location.pathname === '/thank-you' // logo-only header, no footer
   return (
     <>
       <a
@@ -34,7 +36,7 @@ function Shell() {
       >
         Skip to main content
       </a>
-      <Header />
+      <Header minimal={minimal} />
       <RouteEffects mainRef={mainRef} />
       <main id="main" ref={mainRef} tabIndex={-1} className="outline-none">
         <motion.div
@@ -46,7 +48,8 @@ function Shell() {
           <Outlet />
         </motion.div>
       </main>
-      <Footer />
+      {!minimal && <Footer />}
+      <FloatingActions />
     </>
   )
 }

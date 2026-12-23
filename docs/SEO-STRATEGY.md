@@ -85,7 +85,7 @@ on the same host. A form can be handled by a small serverless endpoint without a
 | 404 | Real 404 status + helpful page with links; no soft-404 |
 | Redirects | Single canonical host/protocol; legacy URLs of the existing site mapped with 301 (**needs the old URL list**) - protects any existing rankings |
 | Images | AVIF/WebP, `srcset/sizes`, width/height, lazy below fold, meaningful `alt`, descriptive filenames; consider build-time image pipeline (e.g. `sharp` script) only when real assets exist |
-| Fonts | Self-hosted WOFF2, subset, `font-display: swap`, preload 2 files max, metric-matched fallback |
+| Fonts | System font stack (Segoe UI, Tahoma, Geneva, Verdana, sans-serif): no font files to download |
 | Mobile-first indexing | Same content/markup on mobile and desktop; no content hidden only on mobile; viewport meta without zoom lock |
 | Security/trust signals | HTTPS + HSTS, valid certificate, security headers (CSP, `Referrer-Policy`, `X-Content-Type-Options`); these are hosting config, tracked in a deployment checklist |
 

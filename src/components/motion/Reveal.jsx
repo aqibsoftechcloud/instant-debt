@@ -1,9 +1,5 @@
-import { useSyncExternalStore } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-
-const noop = () => () => {}
-/** false during SSR/prerender and hydration, true on the client afterwards. */
-const useIsClient = () => useSyncExternalStore(noop, () => true, () => false)
+import { motion } from 'motion/react'
+import { useIsClient, useReducedMotionSsr } from '@/lib/ssrSafe'
 
 /**
  * Subtle one-time entrance (fade + small rise). Progressive enhancement:
@@ -11,7 +7,7 @@ const useIsClient = () => useSyncExternalStore(noop, () => true, () => false)
  * client arms the animation.
  */
 export default function Reveal({ as = 'div', delay = 0, y = 18, className, children, ...props }) {
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotionSsr()
   const armed = useIsClient() && !reduce
   const Tag = motion[as]
   if (!armed) return <Tag className={className} {...props}>{children}</Tag>

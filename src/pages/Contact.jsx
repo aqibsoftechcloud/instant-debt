@@ -5,6 +5,10 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs'
 import Reveal from '@/components/motion/Reveal'
 import LeadForm from '@/components/forms/LeadForm'
 import { site } from '@/config/site'
+import { debtCounselling } from '@/content/services'
+
+// "What happens next": existing, client-approved consultation steps (Debt Counselling process: share details, free consultation, next steps).
+const nextSteps = [0, 1, 5].map((i) => debtCounselling.process.steps[i])
 
 /** Contact channels render only if supplied in src/config/site.js. Nothing is invented. */
 export default function Contact() {
@@ -35,6 +39,20 @@ export default function Contact() {
                 Speak with our team to understand your options and explore a debt settlement solution suited to your financial situation.
                 Tell us a little about yourself and the service you need.
               </p>
+              <section aria-labelledby="next-title" className="mt-10 max-w-xl">
+                <h2 id="next-title" className="text-h3 font-display font-medium">What happens next</h2>
+                <ol className="mt-5 space-y-4">
+                  {nextSteps.map((st, i) => (
+                    <li key={st.title} className="flex gap-4">
+                      <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-button bg-navy-600 text-sm font-semibold text-white">{i + 1}</span>
+                      <div>
+                        <p className="font-semibold text-heading">{st.title}</p>
+                        <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">{st.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
               {channels.length > 0 && (
                 <ul className="mt-10 border-t border-border">
                   {channels.map(({ Icon, label, text, href }) => (
@@ -51,7 +69,7 @@ export default function Contact() {
               )}
             </Reveal>
             <Reveal delay={0.1} className="lg:col-span-6">
-              <LeadForm id="consultation" source="contact-page" headingLevel="h2" heading="Request your free consultation" />
+              <LeadForm id="consultation" headingLevel="h2" heading="Request your free consultation" />
             </Reveal>
           </div>
         </div>

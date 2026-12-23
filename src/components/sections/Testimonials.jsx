@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play, Star } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotionSsr } from '@/lib/ssrSafe'
 import { cn } from '@/lib/utils'
 import Reveal from '@/components/motion/Reveal'
 import { testimonials } from '@/content/home'
@@ -16,7 +17,7 @@ const AUTOPLAY_MS = 6000
  */
 export default function Testimonials() {
   const items = testimonials.items
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotionSsr()
   const track = useRef(null)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false) // user pressed pause
@@ -64,7 +65,7 @@ export default function Testimonials() {
   }
 
   const btn =
-    'inline-flex size-12 items-center justify-center border border-navy-700 text-white transition-colors duration-300 hover:bg-white hover:text-navy-600 disabled:pointer-events-none disabled:opacity-35'
+    'inline-flex size-12 items-center justify-center rounded-button border border-navy-700 text-white transition-colors duration-300 hover:bg-white hover:text-navy-600 disabled:pointer-events-none disabled:opacity-35'
 
   return (
     <section data-surface="dark" aria-labelledby="testimonials-title" className="section-y overflow-hidden bg-background text-foreground">
@@ -108,7 +109,7 @@ export default function Testimonials() {
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${items.length}`}
-                className="group flex w-[88%] shrink-0 snap-start flex-col rounded-xl border border-navy-700 bg-navy-800 p-5 transition-colors duration-300 ease-out hover:border-navy-600 hover:bg-navy-600 sm:w-[26rem] sm:p-6 lg:w-[34rem]"
+                className="group flex w-[88%] shrink-0 snap-start flex-col rounded-card border border-navy-700 bg-navy-800 p-5 transition-colors duration-300 ease-out hover:border-navy-600 hover:bg-navy-600 sm:w-[26rem] sm:p-6 lg:w-[34rem]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span aria-hidden="true" className="block font-display text-[3.25rem] leading-[0.7] text-red-300">&ldquo;</span>
